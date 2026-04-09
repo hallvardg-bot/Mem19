@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MemoryTrail v18</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <main id="screen-home" class="screen active home-screen">
+      <div class="brand">MemoryTrail</div>
+      <div class="tagline">Der turen blir et minne</div>
+
+      <div class="hero-panel">
+        <img src="home_reference.png" alt="MemoryTrail" class="hero-image" />
+      </div>
+
+      <div class="home-actions">
+        <button id="newTourBtn" class="cta primary">Lag minne</button>
+        <button id="generateBtn" class="cta secondary">Generer minner</button>
+      </div>
+
+      <div class="countdown-title">Neste store dag</div>
+      <div class="countdown-card">
+        <div class="cake">🎂</div>
+        <div id="countdownText">Bursdag Madeleine - 12 dager</div>
+      </div>
+
+      <div class="home-links">
+        <button id="libraryBtn" class="link-btn">Mine turer</button>
+        <button id="resumeDraftBtn" class="link-btn hidden">Fortsett utkast</button>
+      </div>
+    </main>
+
+    <main id="screen-editor" class="screen">
+      <header class="subhead">
+        <button id="backHomeBtn" class="back-btn">← Hjem</button>
+        <div>
+          <h1>Lag tur</h1>
+          <p>Trykk på kartet for å merke sted.</p>
+        </div>
+      </header>
+
+      <section class="panel editor-top">
+        <label class="field">
+          <span>Tittel på turen</span>
+          <input id="tourTitle" type="text" placeholder="F.eks. Bursdagstur for Madeleine">
+        </label>
+        <div class="editor-actions">
+          <div class="pill"><strong id="stopCount">0</strong><span>stopp</span></div>
+          <div class="pill save-pill"><strong id="saveState">Ikke lagret</strong><span>status</span></div>
+          <button id="saveTourBtn" class="mini-btn primary">Lagre tur</button>
+        </div>
+      </section>
+
+      <section class="panel map-panel">
+        <div id="editorMap" class="map"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <h2>Stopp i turen</h2>
+          <button id="openLibraryBtn" class="mini-btn">Mine turer</button>
+        </div>
+        <div id="stopsList" class="empty">Ingen stopp ennå.</div>
+      </section>
+    </main>
+
+    <main id="screen-library" class="screen">
+      <header class="subhead">
+        <button id="backFromLibraryBtn" class="back-btn">← Hjem</button>
+        <div>
+          <h1>Mine turer</h1>
+          <p>Turer du har lagret lokalt på denne enheten.</p>
+        </div>
+      </header>
+
+      <section class="panel">
+        <div id="tourList" class="empty">Ingen lagrede turer ennå.</div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head"><h2>Del / importer tur</h2></div>
+        <p class="muted">Bilder og video ligger inni turfilen og følger med når du deler.</p>
+        <textarea id="shareText" rows="8" placeholder="Delingsdata vises her. Du kan også lime inn delingsdata og importere."></textarea>
+        <div class="library-actions">
+          <button id="copyShareBtn" class="mini-btn primary">Kopier tekst</button>
+          <button id="downloadShareBtn" class="mini-btn">Last ned turfil</button>
+          <button id="importTextBtn" class="mini-btn">Importer tekst</button>
+          <label class="file-btn mini-btn">
+            Importer fil
+            <input id="importFileInput" type="file" accept=".json,.memorytrail,application/json" hidden>
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <main id="screen-player" class="screen">
+      <header class="subhead">
+        <button id="backFromPlayerBtn" class="back-btn">← Til turer</button>
+        <div>
+          <h1 id="playerTitle">Spill tur</h1>
+          <p id="playerProgress">Stopp 1 av 1</p>
+        </div>
+      </header>
+
+      <section class="panel map-panel">
+        <div id="playerMap" class="map small"></div>
+        <div class="player-actions">
+          <button id="locateBtn" class="mini-btn primary">Bruk min posisjon</button>
+          <button id="simulateBtn" class="mini-btn">Simuler at jeg er framme</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 id="stopTitleView">Neste stopp</h2>
+        <p id="distanceText" class="muted">Gå til stedet for å låse opp innholdet.</p>
+        <div id="arrivalBanner" class="arrival hidden">Du er framme.</div>
+        <div id="contentBox" class="content-box">Innholdet vises når du er innenfor sonen.</div>
+      </section>
+
+      <section class="panel" id="unlockPanel">
+        <h2>For å gå videre</h2>
+        <div id="unlockBox"></div>
+      </section>
+
+      <section class="panel hidden" id="donePanel">
+        <h2>🎉 Turen er ferdig</h2>
+        <p>Flott jobba.</p>
+        <button id="playAgainBtn" class="cta primary">Spill på nytt</button>
+      </section>
+    </main>
+  </div>
+
+  <div id="stopModal" class="modal hidden">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <h2>Hva skal skje her?</h2>
+          <p id="pickedCoords" class="muted">Valgt sted på kartet</p>
+        </div>
+        <button id="closeModalBtn" class="mini-btn">Lukk</button>
+      </div>
+
+      <label class="field">
+        <span>Navn på stopp</span>
+        <input id="stopTitleInput" type="text" placeholder="F.eks. Lekeplassen">
+      </label>
+
+      <label class="field">
+        <span>Velg innhold</span>
+        <select id="contentType">
+          <option value="video">Video</option>
+          <option value="image">Bilde</option>
+          <option value="riddle">Gåte</option>
+          <option value="story">Historie</option>
+        </select>
+      </label>
+
+      <div id="contentFields"></div>
+
+      <label class="field">
+        <span>Så må de</span>
+        <select id="unlockType">
+          <option value="photo">Ta et bilde</option>
+          <option value="answer">Skriv inn svar</option>
+          <option value="auto">Gå videre automatisk</option>
+        </select>
+      </label>
+
+      <div id="unlockFields"></div>
+
+      <label class="field">
+        <span>Geofence (meter)</span>
+        <select id="stopRadius">
+          <option value="20">20</option>
+          <option value="30">30</option>
+          <option value="40" selected>40</option>
+          <option value="50">50</option>
+          <option value="75">75</option>
+        </select>
+      </label>
+
+      <div class="sheet-actions">
+        <button id="saveStopBtn" class="cta primary">Lagre stopp</button>
+        <button id="cancelStopBtn" class="cta secondary">Avbryt</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="script.js"></script>
+</body>
+</html>
